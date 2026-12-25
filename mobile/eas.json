@@ -1,0 +1,36 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "base": {
+      "env": {
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "ใส่ค่าจาก Firebase Web app config",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "your-firebase-project-id.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "your-firebase-project-id",
+        "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET": "your-firebase-project-id.firebasestorage.app",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "ใส่ค่าจาก Firebase Web app config",
+        "EXPO_PUBLIC_API_URL": "https://dronepro-api-xxxxxxxx.asia-southeast1.run.app",
+        "EXPO_PUBLIC_USE_EMULATOR": "0"
+      }
+    },
+    "development": {
+      "extends": "base",
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "extends": "base",
+      "distribution": "internal",
+      "android": { "buildType": "apk" }
+    },
+    "production": {
+      "extends": "base",
+      "autoIncrement": true
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

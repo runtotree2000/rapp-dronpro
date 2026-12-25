@@ -1,0 +1,20 @@
+# mobile
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/.env
+mobile/.env.production
+mobile/ios/
+mobile/android/
+
+# api
+api/**/bin/
+api/**/obj/
+api/**/service-account*.json
+*.user
+
+# firebase
+firebase/*.log
+firebase/.firebase/
+
+.DS_Store

@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "RApp-DronePro",
+    "slug": "rapp-dronepro",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.rapp.dronepro",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "ใช้ตำแหน่งปัจจุบันเพื่อปักพิกัดแปลงและนำทางไปแปลง"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.rapp.dronepro",
+      "config": {
+        "googleMaps": {
+          "apiKey": "YOUR_ANDROID_GOOGLE_MAPS_API_KEY"
+        }
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sharing",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "ใช้ตำแหน่งปัจจุบันเพื่อปักพิกัดแปลงและนำทางไปแปลง"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "เลือกรูปตัวอย่างยาและรูปผลการฉีด",
+          "cameraPermission": "ถ่ายรูปฉลากยาและผลการฉีด"
+        }
+      ]
+    ],
+    "scheme": "rapp-dronepro"
+  }
+}

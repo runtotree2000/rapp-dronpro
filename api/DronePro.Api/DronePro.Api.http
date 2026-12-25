@@ -1,0 +1,31 @@
+### ทดสอบ API (VS Code REST Client / Rider / Visual Studio)
+### ใส่ Firebase ID token ของผู้ใช้ที่ล็อกอินแล้วใน @token
+@base = http://localhost:5080
+@token = PASTE_FIREBASE_ID_TOKEN
+
+GET {{base}}/health
+
+###
+GET {{base}}/api/settings
+Authorization: Bearer {{token}}
+
+###
+POST {{base}}/api/jobs
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "date": "2026-12-20", "time": "07:00", "farmer": "สมชาย ใจดี", "phone": "081-234-5678",
+  "loc": "ต.หนองบัว", "lat": 16.4321, "lng": 102.8236, "service": "spray", "rai": 20,
+  "assistant": "ต้น", "note": "",
+  "chems": [{ "type": "insect", "name": "อะบาเมกติน", "dose": "50 ซีซี/ไร่" }],
+  "photos": []
+}
+
+###
+GET {{base}}/api/jobs?from=2026-12-01&to=2026-12-31
+Authorization: Bearer {{token}}
+
+###
+GET {{base}}/api/reports?period=month&date=2026-12-18
+Authorization: Bearer {{token}}

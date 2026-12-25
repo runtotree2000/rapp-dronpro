@@ -1,0 +1,25 @@
+# Render Blueprint — API (.NET) บน Render แบบฟรี (ไม่ต้องผูกบัตร)
+# ใช้งาน: push โปรเจกต์ขึ้น GitHub แล้วที่ dashboard.render.com กด New > Blueprint เลือก repo นี้
+services:
+  - type: web
+    name: dronepro-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./api/Dockerfile   # อ้างอิงจากรากของ repo
+    dockerContext: ./api
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Firebase__ProjectId
+        sync: false          # ใส่ Project ID ตอนสร้าง Blueprint
+      - key: Firebase__AuthEmulator
+        value: "false"
+      - key: Cors__Origins__0
+        sync: false          # https://<project-id>.web.app
+      - key: Cors__Origins__1
+        sync: false          # https://<project-id>.firebaseapp.com
+      - key: GOOGLE_APPLICATION_CREDENTIALS
+        value: /etc/secrets/service-account.json   # อัปโหลดไฟล์นี้เป็น Secret File ใน Render

@@ -1,0 +1,24 @@
+{
+  "profiles": {
+    "DronePro.Api": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "swagger",
+      "applicationUrl": "http://0.0.0.0:5080",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "FIRESTORE_EMULATOR_HOST": "127.0.0.1:8080"
+      }
+    },
+    "DronePro.Api (Firebase จริง)": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "swagger",
+      "applicationUrl": "http://0.0.0.0:5080",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Production",
+        "GOOGLE_APPLICATION_CREDENTIALS": "service-account.json"
+      }
+    }
+  }
+}
