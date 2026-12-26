@@ -84,7 +84,8 @@ export default function ReportScreen() {
         {[
           ['รับเงินแล้ว', baht(T0.received), C.grn], ['รายจ่ายรวม', baht(T0.expense), C.red],
           ['ค่าผู้ช่วยนักบิน', baht(T0.assistPay), C.pur], ['ค้างรับ', baht(T0.owed), C.org],
-          ['ส่วนลดที่ให้', baht(T0.discount), C.yel], ['ผลการฉีดได้ผลดี', rated ? `${Math.round((good / rated) * 100)}%` : '–', C.grn],
+          ['ส่วนลดที่ให้', baht(T0.discount), C.yel], ['ค่ายาที่เก็บจากลูกค้า', baht(T0.chemFee ?? 0), C.ink],
+          ['ผลการฉีดได้ผลดี', rated ? `${Math.round((good / rated) * 100)}%` : '–', C.grn],
         ].map(([l, v, c]) => (
           <Card key={l} style={{ flexBasis: '47%', flexGrow: 1, padding: 12 }}><T mut>{l}</T><T b size={20} color={c}>{v}</T></Card>
         ))}
@@ -113,7 +114,7 @@ export default function ReportScreen() {
           ))}
         </Card>
 
-        <T b style={{ margin: 12, marginBottom: 6 }}>รายได้ตามประเภทงาน</T>
+        <T b style={{ margin: 12, marginBottom: 6 }}>รายได้ตามประเภทงาน (รวมค่ายา)</T>
         <Card style={{ marginHorizontal: 12 }}>
           {r.byService.map(x => (
             <View key={x.key} style={{ marginVertical: 5 }}>

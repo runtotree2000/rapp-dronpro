@@ -53,6 +53,11 @@ public class JobsController(JobService jobs, SettingsService settings, PdfServic
     }
 
     [HttpGet("chem-names")] public Task<List<string>> ChemNames() => jobs.ChemNamesAsync(User.Uid());
+
+    /// <summary>ประวัติงานของลูกค้า: ?farmer=ชื่อ&amp;phone=เบอร์&amp;excludeId=คิวที่กำลังแก้</summary>
+    [HttpGet("history")]
+    public Task<List<Job>> History([FromQuery] string? farmer, [FromQuery] string? phone, [FromQuery] string? excludeId) =>
+        jobs.HistoryAsync(User.Uid(), farmer, phone, excludeId);
 }
 
 [ApiController, Authorize, Route("api/calendar")]

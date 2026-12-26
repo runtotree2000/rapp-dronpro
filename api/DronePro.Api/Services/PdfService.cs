@@ -97,9 +97,22 @@ public class PdfService
                 t.Cell().PaddingVertical(4).AlignRight().Text($"{Thai.Money(j.Rai)} ไร่");
                 t.Cell().PaddingVertical(4).AlignRight().Text(Thai.Money(j.Rate));
                 t.Cell().PaddingVertical(4).AlignRight().Text(Thai.Money(j.Gross));
+
+                // ค่ายาแยกรายการ
+                foreach (var c in j.ChemItems)
+                {
+                    t.Cell().PaddingVertical(3).Text("ค่ายา " + (c.Name.Length > 0 ? c.Name : "")).FontSize(10);
+                    t.Cell(); t.Cell();
+                    t.Cell().PaddingVertical(3).AlignRight().Text(Thai.Money(c.Amount)).FontSize(10);
+                }
             });
 
-            col.Item().Row(r => { r.RelativeItem().Text("รวมเป็นเงิน"); r.AutoItem().Text($"{Thai.Money(j.Gross)} บาท"); });
+            if (j.ChemFee > 0)
+            {
+                col.Item().Row(r => { r.RelativeItem().Text("ค่าบริการ"); r.AutoItem().Text($"{Thai.Money(j.Gross)} บาท"); });
+                col.Item().Row(r => { r.RelativeItem().Text("ค่ายา"); r.AutoItem().Text($"{Thai.Money(j.ChemFee)} บาท"); });
+            }
+            col.Item().Row(r => { r.RelativeItem().Text("รวมเป็นเงิน").Bold(); r.AutoItem().Text($"{Thai.Money(j.Total)} บาท").Bold(); });
             if (j.Discount > 0)
                 col.Item().Row(r =>
                 {
@@ -136,6 +149,8 @@ public class PdfService
         s.BizName,
         $"ลูกค้า: {j.Farmer}",
         $"{Catalog.Services[j.Service]} {Thai.Money(j.Rai)} ไร่ × {Thai.Money(j.Rate)} = {Thai.Money(j.Gross)} บาท (บินวันที่ {Thai.Date(j.Date)})",
+        j.ChemFee > 0 ? "ค่ายา: " + string.Join(", ", j.ChemItems.Select(c => $"{(c.Name.Length > 0 ? c.Name : "ยา")} {Thai.Money(c.Amount)}")) + $" = {Thai.Money(j.ChemFee)} บาท" : null,
+        j.ChemFee > 0 ? $"รวม {Thai.Money(j.Total)} บาท" : null,
         j.Discount > 0 ? $"ส่วนลด {Thai.Money(j.Discount)} บาท" : null,
         $"{(j.Paid ? "ชำระสุทธิ" : "ยอดที่ต้องชำระ")} {Thai.Money(j.Net)} บาท ({Thai.BahtText(j.Net)})",
         j.Paid ? $"ชำระโดย {j.PayMethod} วันที่ {Thai.Date(j.PaidAt ?? j.Date)}"
@@ -185,6 +200,7 @@ public class PdfService
                 Kpi("ค้างรับ", $"{Thai.Money(T.Owed)} ฿", "#D35400");
                 Kpi("ส่วนลดที่ให้", $"{Thai.Money(T.Discount)} ฿", "#333333");
                 Kpi("งานที่บินเสร็จ", $"{T.Jobs} งาน · {Thai.Money(T.Rai)} ไร่", "#333333");
+                Kpi("ค่ายาที่เก็บจากลูกค้า", $"{Thai.Money(T.ChemFee)} ฿", "#333333");
             });
 
             Section(col, "สรุปตามช่วงเวลา");
@@ -199,7 +215,7 @@ public class PdfService
                     Thai.Money(T.Expense), Thai.Money(T.Profit));
             });
 
-            Section(col, "รายได้ตามประเภทงาน (หลังหักส่วนลด)");
+            Section(col, "รายได้ตามประเภทงาน (รวมค่ายา หลังหักส่วนลด)");
             col.Item().Table(t =>
             {
                 t.ColumnsDefinition(cd => { cd.RelativeColumn(3); cd.RelativeColumn(); cd.RelativeColumn(); });

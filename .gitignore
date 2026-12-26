@@ -16,5 +16,6 @@ api/**/service-account*.json
 # firebase
 firebase/*.log
 firebase/.firebase/
+firebase/public/
 
 .DS_Store

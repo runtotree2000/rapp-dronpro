@@ -1,7 +1,7 @@
 import { auth } from './firebase';
 import { resolveUrl } from './host';
 import { shareDownload } from './share';
-import type { CalendarDay, Expense, Job, JobInput, JobSaveResult, Report, Settings } from './types';
+import type { CalendarDay, ChemCharge, Expense, Job, JobInput, JobSaveResult, Report, Settings } from './types';
 
 const BASE = resolveUrl(process.env.EXPO_PUBLIC_API_URL, 'http://localhost:5080');
 
@@ -25,7 +25,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
       body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError('ติดต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ต', 0);
+    throw new ApiError(`ติดต่อเซิร์ฟเวอร์ไม่ได้ (${BASE}) ตรวจสอบอินเทอร์เน็ต หรือรอเซิร์ฟเวอร์ตื่นประมาณ 1 นาทีแล้วลองใหม่`, 0);
   }
   if (res.status === 204) return undefined as T;
   const text = await res.text();
@@ -65,7 +65,7 @@ export const api = {
     complete: (id: string) => request<Job>('POST', `/api/jobs/${id}/complete`),
     cancel: (id: string) => request<Job>('POST', `/api/jobs/${id}/cancel`),
     reopen: (id: string) => request<Job>('POST', `/api/jobs/${id}/reopen`),
-    pay: (id: string, p: { discountType: 'baht' | 'pct'; discountValue: number; method: string; note: string }) =>
+    pay: (id: string, p: { discountType: 'baht' | 'pct'; discountValue: number; method: string; note: string; chemItems: ChemCharge[] }) =>
       request<Job>('POST', `/api/jobs/${id}/payment`, p),
     undoPay: (id: string) => request<Job>('DELETE', `/api/jobs/${id}/payment`),
     result: (id: string, r: { rating: string; date: string; note: string; photos: string[] }) =>
@@ -75,6 +75,8 @@ export const api = {
       downloadAndShare(`/api/jobs/${job.id}/receipt?format=${format}`, `ใบเสร็จ-${job.receiptNo ?? job.id}.${format}`,
         format === 'pdf' ? 'application/pdf' : 'image/png'),
     chemNames: () => request<string[]>('GET', '/api/jobs/chem-names'),
+    history: (farmer: string, phone: string, excludeId?: string) =>
+      request<Job[]>('GET', '/api/jobs/history' + q({ farmer: farmer || undefined, phone: phone || undefined, excludeId })),
   },
   calendar: {
     month: (month: string) => request<CalendarDay[]>('GET', `/api/calendar/${month}`),

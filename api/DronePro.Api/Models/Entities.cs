@@ -19,6 +19,14 @@ public class Chem
     [FirestoreProperty] public string Dose { get; set; } = "";
 }
 
+/// <summary>ค่ายาที่เก็บจากลูกค้า (กรณีร้านจัดหายาให้) แยกรายการ</summary>
+[FirestoreData]
+public class ChemCharge
+{
+    [FirestoreProperty] public string Name { get; set; } = "";
+    [FirestoreProperty] public double Amount { get; set; }
+}
+
 [FirestoreData]
 public class SprayResult
 {
@@ -59,6 +67,7 @@ public class Job
     [FirestoreProperty] public List<string> Photos { get; set; } = new();
     [FirestoreProperty] public SprayResult? Result { get; set; }
 
+    [FirestoreProperty] public List<ChemCharge> ChemItems { get; set; } = new();
     [FirestoreProperty] public double Discount { get; set; }
     [FirestoreProperty] public string PayMethod { get; set; } = "";
     [FirestoreProperty] public string PayNote { get; set; } = "";
@@ -70,8 +79,14 @@ public class Job
     [FirestoreProperty] public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
     // ค่าที่คำนวณ ไม่เก็บลง Firestore แต่ส่งออกใน JSON
+    /// <summary>ค่าบริการบิน = ไร่ × ราคาต่อไร่</summary>
     public double Gross => Rai * Rate;
-    public double Net => Gross - Discount;
+    /// <summary>ค่ายารวม</summary>
+    public double ChemFee => ChemItems.Sum(c => c.Amount);
+    /// <summary>ยอดรวมก่อนส่วนลด = ค่าบริการ + ค่ายา</summary>
+    public double Total => Gross + ChemFee;
+    /// <summary>ยอดสุทธิ = ยอดรวม − ส่วนลด</summary>
+    public double Net => Total - Discount;
 }
 
 [FirestoreData]

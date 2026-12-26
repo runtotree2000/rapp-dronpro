@@ -7,6 +7,8 @@ export type JobStatus = 'pending' | 'done' | 'cancel';
 
 export interface Chem { type: ChemType; name: string; dose: string }
 
+export interface ChemCharge { name: string; amount: number }
+
 export interface SprayResult { rating: Rating; date: string; note: string; photos: string[] }
 
 export interface Job {
@@ -18,9 +20,10 @@ export interface Job {
   assistant: string; assistPay: number;
   status: JobStatus; checks: number[]; note: string;
   chems: Chem[]; photos: string[]; result: SprayResult | null;
-  discount: number; payMethod: string; payNote: string;
+  chemItems: ChemCharge[]; discount: number; payMethod: string; payNote: string;
   paid: boolean; paidAt: string | null; receiptNo: string | null;
-  gross: number; net: number;
+  /** gross = ค่าบริการ, chemFee = ค่ายา, total = gross + chemFee, net = total − discount */
+  gross: number; chemFee: number; total: number; net: number;
 }
 
 export interface JobInput {
@@ -45,7 +48,7 @@ export interface CalendarDay { date: string; jobs: number; rai: number; closed: 
 
 export interface Totals {
   jobs: number; rai: number; received: number; owed: number; discount: number;
-  assistPay: number; otherExpense: number; expense: number; profit: number;
+  assistPay: number; otherExpense: number; expense: number; profit: number; chemFee: number;
 }
 export interface Report {
   period: 'week' | 'month' | 'year'; title: string; from: string; to: string; totals: Totals;

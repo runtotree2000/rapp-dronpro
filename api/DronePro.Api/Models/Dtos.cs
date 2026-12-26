@@ -37,6 +37,8 @@ public class PaymentInput
     [Range(0, 1000000)] public double DiscountValue { get; set; }
     [Required] public string Method { get; set; } = "เงินสด";
     [StringLength(200)] public string Note { get; set; } = "";
+    /// <summary>ค่ายาแยกรายการ (ว่างได้ ถ้าลูกค้าเตรียมยาเอง) — ส่วนลดแบบ % คิดจากค่าบริการ + ค่ายา</summary>
+    [MaxLength(20)] public List<ChemCharge> ChemItems { get; set; } = new();
 }
 
 public class ResultInput
@@ -72,7 +74,7 @@ public record CalendarDay(string Date, int Jobs, double Rai, bool Closed);
 
 // ---------- รายงาน ----------
 public record Totals(int Jobs, double Rai, double Received, double Owed, double Discount,
-    double AssistPay, double OtherExpense, double Expense, double Profit);
+    double AssistPay, double OtherExpense, double Expense, double Profit, double ChemFee);
 
 public record Bucket(string Label, string From, string To, Totals Totals);
 public record ServiceLine(string Key, string Name, double Rai, double Amount);

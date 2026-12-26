@@ -148,9 +148,13 @@ public class JobService(Db db, SettingsService settings)
             var job = jSnap.ConvertTo<Job>();
             if (job.Status == "cancel") throw new BadInputException("คิวนี้ถูกยกเลิกแล้ว");
 
-            var gross = job.Gross;
-            var discount = p.DiscountType == "pct" ? Math.Round(gross * p.DiscountValue / 100) : p.DiscountValue;
-            if (discount < 0 || discount > gross) throw new BadInputException("ส่วนลดต้องไม่เกินค่าจ้าง");
+            if (p.ChemItems.Any(c => c.Amount < 0 || c.Amount > 1_000_000)) throw new BadInputException("ค่ายาไม่ถูกต้อง");
+            job.ChemItems = p.ChemItems
+                .Select(c => new ChemCharge { Name = c.Name.Trim(), Amount = Math.Round(c.Amount, 2) })
+                .Where(c => c.Amount > 0 || c.Name.Length > 0).ToList();
+            var total = job.Total; // ค่าบริการ + ค่ายา
+            var discount = p.DiscountType == "pct" ? Math.Round(total * p.DiscountValue / 100) : p.DiscountValue;
+            if (discount < 0 || discount > total) throw new BadInputException("ส่วนลดต้องไม่เกินยอดรวม");
 
             var paid = p.Method != Catalog.PayCredit;
             job.Status = "done";
@@ -176,7 +180,7 @@ public class JobService(Db db, SettingsService settings)
 
     public Task<Job> UndoPayAsync(string uid, string id) => PatchAsync(uid, id, j =>
     {
-        j.Paid = false; j.PaidAt = null; j.Discount = 0; j.PayMethod = ""; j.PayNote = "";
+        j.Paid = false; j.PaidAt = null; j.Discount = 0; j.PayMethod = ""; j.PayNote = ""; // คงค่ายาไว้ให้แก้ต่อได้
         // คงเลขใบเสร็จเดิมไว้ ถ้ารับเงินใหม่จะใช้เลขเดิม
     });
 
@@ -189,6 +193,29 @@ public class JobService(Db db, SettingsService settings)
             Rating = r.Rating, Date = Thai.Ymd(Thai.Parse(r.Date)), Note = r.Note.Trim(), Photos = r.Photos.Take(3).ToList()
         };
     });
+
+    /// <summary>
+    /// ประวัติงานของลูกค้า (ค้นจากชื่อ และ/หรือ เบอร์โทร) ใหม่สุดก่อน ไม่รวมคิวที่ยกเลิก
+    /// ใช้แสดงในหน้าจดคิว: เคยฉีดยาอะไร ได้ผลแค่ไหน
+    /// </summary>
+    public async Task<List<Job>> HistoryAsync(string uid, string? farmer, string? phone, string? excludeId, int limit = 20)
+    {
+        var found = new Dictionary<string, Job>();
+        async Task Add(Query q)
+        {
+            foreach (var d in (await q.Limit(200).GetSnapshotAsync()).Documents)
+            {
+                var j = d.ConvertTo<Job>();
+                if (j.Id != null) found[j.Id] = j;
+            }
+        }
+        if (!string.IsNullOrWhiteSpace(farmer)) await Add(db.Jobs(uid).WhereEqualTo("Farmer", farmer.Trim()));
+        if (!string.IsNullOrWhiteSpace(phone)) await Add(db.Jobs(uid).WhereEqualTo("Phone", phone.Trim()));
+        return found.Values
+            .Where(j => j.Id != excludeId && j.Status != "cancel")
+            .OrderByDescending(j => j.Date).ThenByDescending(j => j.Time)
+            .Take(Math.Clamp(limit, 1, 50)).ToList();
+    }
 
     /// <summary>ชื่อยาที่เคยใช้ สำหรับเติมอัตโนมัติ</summary>
     public async Task<List<string>> ChemNamesAsync(string uid)

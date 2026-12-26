@@ -6,7 +6,13 @@ $ErrorActionPreference = "Stop"
 # 1) build เว็บด้วยค่าใน mobile/.env.production
 Push-Location "$PSScriptRoot\..\mobile"
 if (-not (Test-Path ".env.production")) { Pop-Location; throw "ยังไม่มี mobile/.env.production (คัดลอกจาก .env.production.example)" }
-npx expo export --platform web --output-dir dist --clear
+# โฟลเดอร์ที่เพิ่งแตกจาก zip ยังไม่มี node_modules ต้องติดตั้งก่อน ไม่งั้น expo หา react-native/react-native-web ไม่เจอ
+if (-not (Test-Path "node_modules\react-native-web")) {
+  npm install
+  if ($LASTEXITCODE -ne 0) { Pop-Location; throw "npm install ไม่สำเร็จ" }
+}
+# build ลง firebase/public เพราะ Firebase CLI ไม่ยอมให้โฟลเดอร์เว็บอยู่นอกโฟลเดอร์ firebase
+npx expo export --platform web --output-dir ..\firebase\public --clear
 $code = $LASTEXITCODE; Pop-Location
 if ($code -ne 0) { throw "build เว็บไม่สำเร็จ" }
 

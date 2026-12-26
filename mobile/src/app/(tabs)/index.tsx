@@ -161,7 +161,7 @@ function JobCard({ j, onComplete, onCancel, onReopen, onUndoPay, onPay, onResult
       <Thumbs photos={j.photos} />
       {j.status === 'done' && (
         <T size={14} color={j.paid ? C.grn : C.org} style={{ marginTop: 4 }}>
-          {j.paid ? `รับเงินแล้ว ${baht(j.net)}${j.payMethod ? ' · ' + j.payMethod : ''}` : 'ค้างชำระ'}{j.discount > 0 ? ` · ส่วนลด ${baht(j.discount)}` : ''}
+          {j.paid ? `รับเงินแล้ว ${baht(j.net)}${j.payMethod ? ' · ' + j.payMethod : ''}` : `ค้างชำระ ${baht(j.net)}`}{j.chemFee > 0 ? ` · ค่ายา ${baht(j.chemFee)}` : ''}{j.discount > 0 ? ` · ส่วนลด ${baht(j.discount)}` : ''}
         </T>
       )}
       {j.result && (

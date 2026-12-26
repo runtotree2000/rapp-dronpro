@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { Alert } from '@/lib/alert';
+import { FarmerHistory } from '@/components/FarmerHistory';
 import { LocationPicker } from '@/components/LocationPicker';
 import { PhotoPicker } from '@/components/PhotoPicker';
 import { ThaiDatePicker } from '@/components/ThaiDatePicker';
@@ -78,6 +79,8 @@ export default function JobForm() {
           <View style={{ flex: 1 }}><Field label="เบอร์โทร"><Input value={f.phone} onChangeText={v => up({ phone: v })} keyboardType="phone-pad" /></Field></View>
           <View style={{ flex: 1 }}><Field label="ชื่อแปลง/ตำบล"><Input value={f.loc} onChangeText={v => up({ loc: v })} placeholder="ต.หนองบัว นาโคก" /></Field></View>
         </Row>
+        <FarmerHistory farmer={f.farmer} phone={f.phone} excludeId={isNew ? undefined : id}
+          onUseChems={chems => { up({ service: 'spray', chems }); if (settings) setRateText(String(settings.rates.spray)); }} />
         <Field label="พิกัดแปลง"><LocationPicker lat={f.lat} lng={f.lng} onChange={(lat, lng) => up({ lat, lng })} /></Field>
 
         <Field label="ประเภทงาน">
@@ -93,8 +96,8 @@ export default function JobForm() {
                 <Seg value={c.type} onChange={(t: ChemType) => setChem(i, { type: t })}
                   options={(Object.keys(CHEM_TYPES) as ChemType[]).map(k => ({ key: k, label: CHEM_TYPES[k].name, color: CHEM_TYPES[k].color }))} />
                 <Row style={{ marginTop: 8 }}>
-                  <Input style={{ flex: 2 }} value={c.name} onChangeText={v => setChem(i, { name: v })} placeholder="ชื่อยา/สารสำคัญ" />
-                  <Input style={{ flex: 1 }} value={c.dose} onChangeText={v => setChem(i, { dose: v })} placeholder="ซีซี/ไร่" />
+                  <Input style={{ flex: 2, minWidth: 0 }} value={c.name} onChangeText={v => setChem(i, { name: v })} placeholder="ชื่อยา/สารสำคัญ" />
+                  <Input style={{ flex: 1, minWidth: 0 }} value={c.dose} onChangeText={v => setChem(i, { dose: v })} placeholder="ซีซี/ไร่" />
                   <Btn small kind="danger" title="ลบ" onPress={() => up({ chems: f.chems.filter((_, k) => k !== i) })} />
                 </Row>
                 {c.name.length > 0 && names.filter(n => n !== c.name && n.includes(c.name)).length > 0 && (

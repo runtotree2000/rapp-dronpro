@@ -26,7 +26,7 @@ public class ReportService(JobService jobs, ExpenseService expenses)
             double recv = js.Where(j => j.Paid).Sum(j => j.Net), owed = js.Where(j => !j.Paid).Sum(j => j.Net);
             double assist = js.Sum(j => j.AssistPay), other = es.Sum(e => e.Amount);
             return new Totals(js.Count, js.Sum(j => j.Rai), recv, owed, js.Sum(j => j.Discount),
-                assist, other, assist + other, recv - assist - other);
+                assist, other, assist + other, recv - assist - other, js.Sum(j => j.ChemFee));
         }
 
         var bucketList = buckets.Select(b => new Bucket(b.label, Thai.Ymd(b.from), Thai.Ymd(b.to), Sum(b.from, b.to))).ToList();

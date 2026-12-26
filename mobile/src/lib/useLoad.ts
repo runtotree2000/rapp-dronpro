@@ -1,5 +1,5 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 /** โหลดข้อมูลจาก API ใหม่ทุกครั้งที่กลับมาที่หน้าจอ หรือเมื่อ deps เปลี่ยน */
 export function useLoad<T>(fn: () => Promise<T>, deps: unknown[]) {
@@ -22,6 +22,13 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[]) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 
-  useFocusEffect(useCallback(() => { reload(); }, [reload]));
+  // โหลดทันทีเมื่อเปิดหน้าหรือ deps เปลี่ยน (หลังล็อกอินบางครั้ง focus event ไม่มา หน้าจึงว่างจนกดรีเฟรช)
+  useEffect(() => { reload(); }, [reload]);
+  // โหลดใหม่ทุกครั้งที่กลับมาที่หน้านี้ (ข้ามครั้งแรก เพราะ useEffect ด้านบนโหลดไปแล้ว)
+  const firstFocus = useRef(true);
+  useFocusEffect(useCallback(() => {
+    if (firstFocus.current) { firstFocus.current = false; return; }
+    reload();
+  }, [reload]));
   return { data, setData, error, loading, reload };
 }
